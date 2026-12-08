@@ -47,8 +47,4 @@ public class ProductService {
     }
 
     List<Product> products = new ArrayList<>();
-    public ProductService(){
-        products.add(new DigitalProduct(1L, "E-book", 9.99, "/d1/1", 4.2));
-        products.add(new PhysicalProduct(2L, "Monitor", 249.99, 5.4, "60x40"));
-    }
 }
