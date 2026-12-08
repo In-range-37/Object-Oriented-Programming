@@ -1,50 +1,48 @@
 package uk.ac.westminster.products_api;
 
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
+import uk.ac.westminster.products_api.exception.ProductNotFoundException;
+import uk.ac.westminster.products_api.repository.ProductRepository;
+
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProductService {
 
+    // The interface, never the implementation.
+    private final ProductRepository repository;
+
+    public ProductService(ProductRepository repository) {
+        this.repository = repository;
+    }
+
     public List<String> getAllSummaries() {
-        List<String> summaries = new ArrayList<>();
-        for (Product p : products) {
-            summaries.add(p.getSummary());
-        }
-        return summaries;
-    }
-
-    //private List<Product> products = new ArrayList<>();
-    private Long nextId = 1L;
-
-    public List<Product> getAllProducts(){
-        return products;
-    }
-
-    public Product addProduct(Product product){
-        product.setId(nextId++);
-        products.add(product);
-        return product;
-
-    }
-
-    public Optional<Product> getProductById(Long id) {
-        return products.stream()
-                .filter(p -> p.getId().equals(id))
-                .findFirst();
-    }
-
-    public void deleteProduct(Long id) {
-        products.removeIf(p -> p.getId().equals(id));
-    }
-
-    public List<Product> findByName(String name) {
-        return products.stream()
-                .filter(p -> p.getName().contains(name))
+        return repository.findAll().stream()
+                .map(Product::getSummary)
                 .toList();
     }
 
-    List<Product> products = new ArrayList<>();
+    public List<Product> getAllProducts() {
+        return repository.findAll();
+    }
+
+    public Product addProduct(Product product) {
+        return repository.save(product);
+    }
+
+    public Product getProductById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+    }
+
+    public void deleteProduct(Long id) {
+        getProductById(id); // throws 404 if it is not there
+        repository.delete(id);
+    }
+
+    public List<Product> findByName(String name) {
+        return repository.findAll().stream()
+                .filter(p -> p.getName().contains(name))
+                .toList();
+    }
 }
