@@ -13,6 +13,9 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -55,5 +58,35 @@ class ProductServiceTest {
 
         assertThrows(ProductNotFoundException.class,
                 () -> service.getProductById(99L));
+    }
+
+    @Test
+    void shouldSaveNewProduct() {
+        Product notes = new DigitalProduct(null, "Course notes", 4.99, "/d1/2", 1.1);
+        when(repository.save(notes)).thenReturn(notes);
+
+        Product result = service.addProduct(notes);
+
+        verify(repository).save(notes);
+        assertEquals("Course notes", result.getName());
+    }
+
+    @Test
+    void shouldDeleteProductWhenFound() {
+        when(repository.findById(1L)).thenReturn(Optional.of(ebook));
+
+        service.deleteProduct(1L);
+
+        verify(repository).delete(1L);
+    }
+
+    @Test
+    void shouldNotDeleteWhenProductMissing() {
+        when(repository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(ProductNotFoundException.class,
+                () -> service.deleteProduct(99L));
+
+        verify(repository, never()).delete(any());
     }
 }
