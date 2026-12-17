@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -69,6 +70,16 @@ class ProductServiceTest {
 
         verify(repository).save(notes);
         assertEquals("Course notes", result.getName());
+    }
+
+    @Test
+    void shouldIgnoreSuppliedIdWhenAddingProduct() {
+        Product notes = new DigitalProduct(1L, "Course notes", 4.99, "/d1/2", 1.1);
+
+        service.addProduct(notes);
+
+        assertNull(notes.getId());
+        verify(repository).save(notes);
     }
 
     @Test

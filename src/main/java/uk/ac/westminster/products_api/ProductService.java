@@ -27,6 +27,7 @@ public class ProductService {
     }
 
     public Product addProduct(Product product) {
+        product.setId(null); // a new product never overwrites an existing one
         return repository.save(product);
     }
 

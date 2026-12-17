@@ -1,5 +1,8 @@
 package uk.ac.westminster.products_api;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class DigitalProduct extends Product implements Discountable{
 
     private double discountedPrice;
@@ -12,6 +15,7 @@ public class DigitalProduct extends Product implements Discountable{
     }
 
     @Override
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     public double getDiscountedPrice() {
         return discountedPrice;
     }
@@ -21,8 +25,13 @@ public class DigitalProduct extends Product implements Discountable{
 
     public DigitalProduct(){}
 
-    public DigitalProduct(Long id, String name, double price
-    , String downloadUrl, double fileSizeMB){
+    // Used for JSON too, so a posted product starts at its full price.
+    @JsonCreator
+    public DigitalProduct(@JsonProperty("id") Long id,
+                          @JsonProperty("name") String name,
+                          @JsonProperty("price") double price,
+                          @JsonProperty("downloadUrl") String downloadUrl,
+                          @JsonProperty("fileSizeMB") double fileSizeMB) {
         super(id, name, price);
         this.downloadUrl = downloadUrl;
         this.fileSizeMB = fileSizeMB;
