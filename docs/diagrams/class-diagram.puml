@@ -1,0 +1,117 @@
+@startuml
+!pragma layout smetana
+title Products API: class diagram
+
+skinparam classAttributeIconSize 0
+skinparam nodesep 40
+skinparam ranksep 50
+
+' ── Presentation layer ──
+class ProductController <<RestController>> {
+  - productService : ProductService
+  + ProductController(productService : ProductService)
+  + getAllProducts() : List<Product>
+  + getProductById(id : Long) : Product
+  + addProduct(product : Product) : Product
+  + getSummaries() : List<String>
+  + deleteProduct(id : Long) : void
+  + search(name : String) : List<Product>
+}
+
+class GlobalExceptionHandler <<ControllerAdvice>> {
+  + handleNotFound(ex : ProductNotFoundException) : ResponseEntity<ErrorResponse>
+}
+
+class ErrorResponse {
+  - message : String
+  - status : int
+  - timestamp : LocalDateTime
+  + ErrorResponse(message : String, status : int)
+}
+
+' ── Business layer ──
+class ProductService <<Service>> {
+  - repository : ProductRepository
+  + ProductService(repository : ProductRepository)
+  + getAllSummaries() : List<String>
+  + getAllProducts() : List<Product>
+  + addProduct(product : Product) : Product
+  + getProductById(id : Long) : Product
+  + deleteProduct(id : Long) : void
+  + findByName(name : String) : List<Product>
+}
+
+class ProductNotFoundException {
+  + ProductNotFoundException(id : Long)
+}
+
+class RuntimeException
+
+' ── Data layer ──
+interface ProductRepository <<interface>> {
+  + findAll() : List<Product>
+  + findById(id : Long) : Optional<Product>
+  + save(product : Product) : Product
+  + delete(id : Long) : void
+}
+
+class InMemoryProductRepository <<Repository>> {
+  - store : Map<Long, Product>
+  - nextId : Long
+  + InMemoryProductRepository()
+}
+
+' ── Model ──
+abstract class Product <<abstract>> {
+  - id : Long
+  - name : String
+  - price : double
+  + setPrice(price : double) : void
+  + {abstract} getSummary() : String
+}
+
+interface Discountable <<interface>> {
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+}
+
+class DigitalProduct {
+  - downloadUrl : String
+  - fileSizeMB : double
+  - discountedPrice : double
+  + getSummary() : String
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+}
+
+class PhysicalProduct {
+  - weightKg : double
+  - dimensions : String
+  - discountedPrice : double
+  + getSummary() : String
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+}
+
+' inheritance: solid line, hollow triangle at the parent
+Product <|-- DigitalProduct
+Product <|-- PhysicalProduct
+RuntimeException <|-- ProductNotFoundException
+
+' realisation: dashed line, hollow triangle at the interface
+Discountable <|.. DigitalProduct
+Discountable <|.. PhysicalProduct
+ProductRepository <|.. InMemoryProductRepository
+
+' association: a field of that type
+ProductController --> ProductService
+ProductService --> ProductRepository
+InMemoryProductRepository --> "0..*    " Product : store
+
+' dependency: uses or throws, no field
+ProductService ..> ProductNotFoundException : throws
+GlobalExceptionHandler ..> ProductNotFoundException : handles
+GlobalExceptionHandler ..> ErrorResponse : creates
+
+note bottom of Product : Other constructors, getters and setters omitted
+@enduml
