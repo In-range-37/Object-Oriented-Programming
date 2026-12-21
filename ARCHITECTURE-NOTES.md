@@ -29,3 +29,9 @@ The class diagram (`docs/diagrams/class-diagram.png`) shows the service pointing
 ### 4. The trade-off
 
 Storage is in memory, which keeps the project focused on object-oriented design. The cost is that added products are lost on restart, and two running copies of the application would not share data. Moving to a database would need a new `ProductRepository` implementation and database mappings for the product classes, but `ProductService` and `ProductController` would stay the same.
+
+## Still to do
+
+1. **Name validation (LO1, Not sure):** `Product` rejects a negative price but accepts a missing or blank name; decide whether it should reject those too. Finish by: 28 December 2026
+2. **Discount rule (LO1, Not sure):** `PhysicalProduct.applyDiscount` lowers rates above 0.20 and accepts negative ones, while `DigitalProduct` rejects both; decide whether they should match. Finish by: 29 December 2026
+3. **AI-use, sustainability and ethics notes (LO4 and LO5, Missing):** record which AI tools I used, what I asked and what I changed, and write the sustainability and ethics points after Lecture 10. Finish by: 4 January 2027

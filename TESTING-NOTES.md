@@ -4,4 +4,4 @@
 
 **Why the repository is mocked:** `ProductServiceTest` gives `ProductService` a Mockito fake of `ProductRepository`, so a failing test there points at the service's own logic and not at how `InMemoryProductRepository` stores products.
 
-**What coverage showed:** Line coverage of `ProductService` rose from 63% to 100% after I added tests for `findByName` and `getAllSummaries`, but the endpoints in `ProductController`, the 404 response from `GlobalExceptionHandler` and the discount rule in `PhysicalProduct` are still not tested.
+**What coverage showed:** Line coverage of `ProductService` rose from 63% to 100% after I added tests for `findByName` and `getAllSummaries`, and `ProductControllerTest` now checks getting and adding a product, including the 404 and 400 responses, but the other `ProductController` endpoints and the discount rule in `PhysicalProduct` are still not tested.
